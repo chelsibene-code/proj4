@@ -1,0 +1,523 @@
+<!DOCTYPE HTML PUBLIC "-//W3C//DTD HTML 4.01 Transitional//EN">
+<html>
+<head>
+<META http-equiv="Content-Type" content="text/html; charset=UTF-8">
+<!--
+This HTML was auto-generated from MATLAB code.
+To make changes, update the MATLAB code and republish this document.
+      -->
+<title>proj4base</title>
+<meta name="generator" content="MATLAB 25.1">
+<link rel="schema.DC" href="http://purl.org/dc/elements/1.1/">
+<meta name="DC.date" content="2026-08-17">
+<meta name="DC.source" content="proj4base.m">
+<style type="text/css">
+html,body,div,span,applet,object,iframe,h1,h2,h3,h4,h5,h6,p,blockquote,pre,a,abbr,acronym,address,big,cite,code,del,dfn,em,font,img,ins,kbd,q,s,samp,small,strike,strong,tt,var,b,u,i,center,dl,dt,dd,ol,ul,li,fieldset,form,label,legend,table,caption,tbody,tfoot,thead,tr,th,td{margin:0;padding:0;border:0;outline:0;font-size:100%;vertical-align:baseline;background:transparent}body{line-height:1}ol,ul{list-style:none}blockquote,q{quotes:none}blockquote:before,blockquote:after,q:before,q:after{content:'';content:none}:focus{outine:0}ins{text-decoration:none}del{text-decoration:line-through}table{border-collapse:collapse;border-spacing:0}
+
+html { min-height:100%; margin-bottom:1px; }
+html body { height:100%; margin:0px; font-family:Arial, Helvetica, sans-serif; font-size:10px; color:#000; line-height:140%; background:#fff none; overflow-y:scroll; }
+html body td { vertical-align:top; text-align:left; }
+
+h1 { padding:0px; margin:0px 0px 25px; font-family:Arial, Helvetica, sans-serif; font-size:1.5em; color:#d55000; line-height:100%; font-weight:normal; }
+h2 { padding:0px; margin:0px 0px 8px; font-family:Arial, Helvetica, sans-serif; font-size:1.2em; color:#000; font-weight:bold; line-height:140%; border-bottom:1px solid #d6d4d4; display:block; }
+h3 { padding:0px; margin:0px 0px 5px; font-family:Arial, Helvetica, sans-serif; font-size:1.1em; color:#000; font-weight:bold; line-height:140%; }
+
+a { color:#005fce; text-decoration:none; }
+a:hover { color:#005fce; text-decoration:underline; }
+a:visited { color:#004aa0; text-decoration:none; }
+
+p { padding:0px; margin:0px 0px 20px; }
+img { padding:0px; margin:0px 0px 20px; border:none; }
+p img, pre img, tt img, li img, h1 img, h2 img { margin-bottom:0px; }
+
+ul { padding:0px; margin:0px 0px 20px 23px; list-style:square; }
+ul li { padding:0px; margin:0px 0px 7px 0px; }
+ul li ul { padding:5px 0px 0px; margin:0px 0px 7px 23px; }
+ul li ol li { list-style:decimal; }
+ol { padding:0px; margin:0px 0px 20px 0px; list-style:decimal; }
+ol li { padding:0px; margin:0px 0px 7px 23px; list-style-type:decimal; }
+ol li ol { padding:5px 0px 0px; margin:0px 0px 7px 0px; }
+ol li ol li { list-style-type:lower-alpha; }
+ol li ul { padding-top:7px; }
+ol li ul li { list-style:square; }
+
+.content { font-size:1.2em; line-height:140%; padding: 20px; }
+
+pre, code { font-size:12px; }
+tt { font-size: 1.2em; }
+pre { margin:0px 0px 20px; }
+pre.codeinput { padding:10px; border:1px solid #d3d3d3; background:#f7f7f7; }
+pre.codeoutput { padding:10px 11px; margin:0px 0px 20px; color:#4c4c4c; }
+pre.error { color:red; }
+
+@media print { pre.codeinput, pre.codeoutput { word-wrap:break-word; width:100%; } }
+
+span.keyword { color:#0000FF }
+span.comment { color:#228B22 }
+span.string { color:#A020F0 }
+span.untermstring { color:#B20000 }
+span.syscmd { color:#B28C00 }
+span.typesection { color:#A0522D }
+
+.footer { width:auto; padding:10px 0px; margin:25px 0px 0px; border-top:1px dotted #878787; font-size:0.8em; line-height:140%; font-style:italic; color:#878787; text-align:left; float:none; }
+.footer p { margin:0px; }
+.footer a { color:#878787; }
+.footer a:hover { color:#878787; text-decoration:underline; }
+.footer a:visited { color:#878787; }
+
+table th { padding:7px 5px; text-align:left; vertical-align:middle; border: 1px solid #d6d4d4; font-weight:bold; }
+table td { padding:7px 5px; text-align:left; vertical-align:top; border:1px solid #d6d4d4; }
+
+
+
+
+
+  </style>
+</head>
+<body>
+<div class="content">
+<h2>Contents</h2>
+<div>
+<ul>
+<li>
+<a href="#2">------------- Visualization Function (based on lecture note) ---------------</a>
+</li>
+</ul>
+</div>
+<pre class="codeinput">
+<span class="comment">%{
+</span><span class="comment">Chelsea Ibenegbu
+</span><span class="comment">
+</span><span class="comment">cs346_cibene26.m
+</span><span class="comment">CS346 - Final Project - Base
+</span><span class="comment">Fall 2025
+</span><span class="comment">
+</span><span class="comment">This script simulates the spead of disease from agents to agents
+</span><span class="comment">using cellular automata.
+</span><span class="comment">
+</span><span class="comment">This script can be run by typing the script name in the Command Window.
+</span><span class="comment">
+</span><span class="comment">%}
+</span>
+<span class="comment">% ------------------------- Parameter -----------------------------------</span>
+ <span class="comment">% Grid States (Values):</span>
+ <span class="comment">%0: SUSCEPTIBLE (Well and susceptible)</span>
+ <span class="comment">%1: PHASE1 (Infectious and Phase 1)</span>
+ <span class="comment">%2: PHASE2 (Infectious, Phase 2)</span>
+ <span class="comment">%3: IMMUNE DAY1 (3)</span>
+ <span class="comment">%4: IMMUNE DAY2 (4)</span>
+ <span class="comment">%5: IMMUNE DAY3 (5)</span>
+ <span class="comment">%6: IMMUNE DAY4 (6)</span>
+ <span class="comment">%7: IMMUNE DAY5 (7)</span>
+
+ <span class="comment">%Constants for Cell States</span>
+ SUSCEPTIBLE = 0;
+ SICKDAY1= 1;
+ SICKDAY2= 2;
+ IMMUNE1= 3;
+ IMMUNE2= 4;
+ IMMUNE3= 5;
+ IMMUNE4= 6;
+ IMMUNE5= 7;
+
+ <span class="comment">% Dimension of disease region</span>
+ CORE_GRID= 10;
+ <span class="comment">% Duration of simulation time</span>
+ MAX_DAYS= 30;
+
+ <span class="comment">%Initialization Probabailities</span>
+ probSusceptible= 0.25; <span class="comment">%The probability that the individual is intitailly susceptible</span>
+ probInfectious= 0.6;   <span class="comment">%The probabaility that an individual is initially sick</span>
+
+
+ <span class="comment">%--------------Initialize Grid----------------------</span>
+
+ <span class="comment">%Create an NxN matrix initialized to be SUSCEPTIBLE (0)</span>
+ grid = zeros(CORE_GRID, CORE_GRID);
+
+ <span class="comment">%Iterate over each cell (individual)</span>
+<span class="keyword">for</span> i = 1:CORE_GRID
+    <span class="keyword">for</span> j = 1:CORE_GRID
+
+        r_state= rand(); <span class="comment">%number between 0 and 1</span>
+
+        <span class="keyword">if</span> r_state &gt; probSusceptible
+            <span class="comment">%this would mean that individual is split between sick and immune</span>
+            <span class="keyword">if</span> r_state &lt; probInfectious
+                grid(i, j)= randi ([1,2]);
+                <span class="comment">%Randomly start day at Sickday 1 or 2</span>
+            <span class="keyword">else</span>
+                grid(i, j) = randi([3, 7]);
+                <span class="comment">%Randomly start immune day 1-5</span>
+            <span class="keyword">end</span>
+        <span class="keyword">else</span>
+            <span class="comment">%Individual is not sick and not immune, so they are</span>
+            <span class="comment">%SUSCEPTIBLE</span>
+            grid(i,j)= SUSCEPTIBLE;
+        <span class="keyword">end</span>
+    <span class="keyword">end</span>
+<span class="keyword">end</span>
+
+<span class="comment">% --------------initialization grid for validation----------------</span>
+<span class="comment">% a susceptible cell with no neighbor infected</span>
+grid(1,1) = 0;
+grid(1,2) = 3;
+grid(1,3) = 1;
+grid(2,2) = 5;
+<span class="comment">% a susceptible cell with neighbor infected</span>
+grid(2,3) = 0;
+grid(2,1) = 4;
+grid(3,3) = 6;
+grid(3,1) = 7;
+grid(3,2) = 2;
+
+<span class="comment">% Initialize extended grid (adding absorbing boundary)</span>
+<span class="comment">% All the boundary cells are in the immune state</span>
+extGrid = 7*ones(CORE_GRID+2,CORE_GRID+2);
+extGrid(2:CORE_GRID+1,2:CORE_GRID+1) = grid;
+<span class="comment">% Initialize visualization list</span>
+gridlist{1} = grid;
+
+<span class="comment">% ------------------------- Equations -------------------------------</span>
+
+<span class="comment">% Returns true if any of the 8 neighbors of (i,j) has value 1 or 2.</span>
+isInfectedNeighbor = @(extendedGrid, i, j) <span class="keyword">...</span>
+    (extendedGrid(i,   j  ) == SICKDAY1 || extendedGrid(i,   j  ) == SICKDAY2) || <span class="keyword">...</span><span class="comment"> % NW</span>
+    (extendedGrid(i,   j+1) == SICKDAY1 || extendedGrid(i,   j+1) == SICKDAY2) || <span class="keyword">...</span><span class="comment"> % N</span>
+    (extendedGrid(i,   j+2) == SICKDAY1 || extendedGrid(i,   j+2) == SICKDAY2) || <span class="keyword">...</span><span class="comment"> % NE</span>
+    (extendedGrid(i+1, j  ) == SICKDAY1 || extendedGrid(i+1, j  ) == SICKDAY2) || <span class="keyword">...</span><span class="comment"> % W</span>
+    (extendedGrid(i+1, j+2) == SICKDAY1 || extendedGrid(i+1, j+2) == SICKDAY2) || <span class="keyword">...</span><span class="comment"> % E</span>
+    (extendedGrid(i+2, j  ) == SICKDAY1 || extendedGrid(i+2, j  ) == SICKDAY2) || <span class="keyword">...</span><span class="comment"> % SW</span>
+    (extendedGrid(i+2, j+1) == SICKDAY1 || extendedGrid(i+2, j+1) == SICKDAY2) || <span class="keyword">...</span><span class="comment"> % S</span>
+    (extendedGrid(i+2, j+2) == SICKDAY1 || extendedGrid(i+2, j+2) == SICKDAY2);       <span class="comment">% SE</span>
+
+<span class="comment">%--------------------------Simulation Loop-----------------------------</span>
+
+<span class="keyword">for</span> day = 2:MAX_DAYS
+    <span class="comment">%Temporary grid for update</span>
+    newGrid= grid;
+
+    <span class="keyword">for</span> i = 1:CORE_GRID
+        <span class="keyword">for</span> j =1:CORE_GRID
+            currentindividual = grid(i,j);
+
+            <span class="keyword">if</span> currentindividual == SUSCEPTIBLE
+             <span class="comment">%Susceptible becomes infected when in contact of any sick</span>
+             <span class="comment">%neighbor</span>
+                <span class="keyword">if</span> isInfectedNeighbor(extGrid, i, j)
+                    newGrid(i,j) = SICKDAY1;
+                <span class="keyword">end</span>
+
+            <span class="comment">%The incremement of Days: if between sickday 1 and immune 5 we</span>
+            <span class="comment">%add the value to the idividual</span>
+            <span class="keyword">elseif</span> currentindividual &gt;= SICKDAY1 &amp;&amp; currentindividual &lt; IMMUNE5
+                newGrid(i,j) = currentindividual + 1;
+
+            <span class="comment">% if it is immune 5</span>
+            <span class="keyword">elseif</span> currentindividual == IMMUNE5
+                newGrid(i,j) = SUSCEPTIBLE;
+            <span class="keyword">end</span>
+        <span class="keyword">end</span>
+    <span class="keyword">end</span>
+
+    <span class="comment">% Copy the updated values to grid and extended grid</span>
+    grid = newGrid;
+    extGrid(2:CORE_GRID+1,2:CORE_GRID+1) = grid;
+    <span class="comment">% Store the results in the list</span>
+    gridlist{day} = grid;
+<span class="keyword">end</span>
+</pre>
+<h2 id="2">------------- Visualization Function (based on lecture note) ---------------</h2>
+<p>Plots images from evolution of a CA, all in one figure waiting for user keypress before changing image</p>
+<p>Inputs: list -- list of CA frames to be plotted subtitle -- text of the subtitle of the plots interval -- every <a href="interval">interval</a> frames will be plotted upperCmapBound -- lowest value for upper bound on colormap lowerCmapBound -- highest value for lower bound on colormap Outputs: none Side effects: changes images in a figure window</p>
+<pre class="codeinput">
+<span class="keyword">function</span> [] = show_CA_List(list, subtitle, interval, <span class="keyword">...</span>
+                           lowerCmapBound, upperCmapBound)
+
+    <span class="comment">% Bounds for colormap</span>
+    lower = lowerCmapBound;
+    upper = upperCmapBound;
+
+    <span class="comment">% Colormap for your 0&ndash;7 states (same as in your script)</span>
+    colors = [
+        0   1   0;    <span class="comment">% 0: SUSCEPTIBLE (Green)</span>
+        0   0   1;    <span class="comment">% 1: SICKDAY1 (Blue)</span>
+        0   0.5 1;    <span class="comment">% 2: SICKDAY2 (Light blue)</span>
+        1   0   0;    <span class="comment">% 3: Immune Day1 (Red)</span>
+        1   0.2 0.2;  <span class="comment">% 4: Immune Day2</span>
+        1   0.4 0.4;  <span class="comment">% 5: Immune Day3</span>
+        1   0.6 0.6;  <span class="comment">% 6: Immune Day4</span>
+        1   0.8 0.8;  <span class="comment">% 7: Immune Day5 (Pale Red)</span>
+    ];
+
+    figure;
+
+    <span class="comment">% Set colormap for this figure</span>
+    colormap(colors);
+
+    <span class="keyword">for</span> i = 1:interval:length(list)
+        <span class="comment">% Get the data to be plotted</span>
+        data = list{i};
+
+        <span class="comment">% Plot the image</span>
+        imagesc(data);
+        caxis([lower upper]);   <span class="comment">% keep color range fixed</span>
+        colorbar(<span class="string">'Ticks'</span>, 0:7, <span class="string">'TickLabels'</span>, { <span class="keyword">...</span>
+            <span class="string">'Susceptible'</span>, <span class="keyword">...</span>
+            <span class="string">'Infectious Day 1'</span>, <span class="keyword">...</span>
+            <span class="string">'Infectious Day 2'</span>, <span class="keyword">...</span>
+            <span class="string">'Immune1'</span>, <span class="string">'Immune2'</span>, <span class="string">'Immune3'</span>, <span class="string">'Immune4'</span>, <span class="string">'Immune5'</span>});
+
+        <span class="comment">% Title: treat i=1 as initial state, others as days</span>
+        <span class="keyword">if</span> i == 1
+            title(sprintf(<span class="string">'Initial Grid State'</span>), subtitle);
+        <span class="keyword">else</span>
+            title(sprintf(<span class="string">'Day %d'</span>,i-1), subtitle);
+        <span class="keyword">end</span>
+
+        axis <span class="string">equal</span>; axis <span class="string">tight</span>; axis <span class="string">xy</span>;
+
+        drawnow;
+
+        <span class="comment">% Wait to go on to next image</span>
+        waitforbuttonpress;
+    <span class="keyword">end</span>
+<span class="keyword">end</span>
+
+<span class="comment">% ----------------------------- Visualize -----------------------------</span>
+<span class="comment">% Visualize the states of agents for each stage</span>
+<span class="comment">% with colormap for values from 0 to 7</span>
+show_CA_List(gridlist, <span class="string">'Spread of Disease in Agents'</span>, 1, 0, 7);
+</pre>
+<pre class="codeoutput error">Error using waitforbuttonpress
+waitforbuttonpress exit because target figure has been deleted
+
+Error in proj4base&gt;show_CA_List (line 204)
+        waitforbuttonpress;
+        ^^^^^^^^^^^^^^^^^^
+Error in proj4base (line 211)
+show_CA_List(gridlist, 'Spread of Disease in Agents', 1, 0, 7);
+^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^</pre>
+<p class="footer">
+<br>
+<a href="https://www.mathworks.com/products/matlab/">Published with MATLAB&reg; R2025a</a>
+<br>
+</p>
+</div>
+<!--
+##### SOURCE BEGIN #####
+%{
+Chelsea Ibenegbu
+
+cs346_cibene26.m
+CS346 - Final Project - Base
+Fall 2025
+
+This script simulates the spead of disease from agents to agents
+using cellular automata.
+
+This script can be run by typing the script name in the Command Window.
+
+%}
+
+% REPLACE_WITH_DASH_DASHREPLACE_WITH_DASH_DASHREPLACE_WITH_DASH_DASHREPLACE_WITH_DASH_DASHREPLACE_WITH_DASH_DASHREPLACE_WITH_DASH_DASHREPLACE_WITH_DASH_DASHREPLACE_WITH_DASH_DASHREPLACE_WITH_DASH_DASHREPLACE_WITH_DASH_DASHREPLACE_WITH_DASH_DASHREPLACE_WITH_DASH_DASH- Parameter REPLACE_WITH_DASH_DASHREPLACE_WITH_DASH_DASHREPLACE_WITH_DASH_DASHREPLACE_WITH_DASH_DASHREPLACE_WITH_DASH_DASHREPLACE_WITH_DASH_DASHREPLACE_WITH_DASH_DASHREPLACE_WITH_DASH_DASHREPLACE_WITH_DASH_DASHREPLACE_WITH_DASH_DASHREPLACE_WITH_DASH_DASHREPLACE_WITH_DASH_DASHREPLACE_WITH_DASH_DASHREPLACE_WITH_DASH_DASHREPLACE_WITH_DASH_DASHREPLACE_WITH_DASH_DASHREPLACE_WITH_DASH_DASH-
+ % Grid States (Values):
+ %0: SUSCEPTIBLE (Well and susceptible)
+ %1: PHASE1 (Infectious and Phase 1)
+ %2: PHASE2 (Infectious, Phase 2)
+ %3: IMMUNE DAY1 (3) 
+ %4: IMMUNE DAY2 (4)
+ %5: IMMUNE DAY3 (5)
+ %6: IMMUNE DAY4 (6)
+ %7: IMMUNE DAY5 (7)
+
+ %Constants for Cell States
+ SUSCEPTIBLE = 0;
+ SICKDAY1= 1;
+ SICKDAY2= 2;
+ IMMUNE1= 3;
+ IMMUNE2= 4;
+ IMMUNE3= 5;
+ IMMUNE4= 6;
+ IMMUNE5= 7;
+
+ % Dimension of disease region
+ CORE_GRID= 10; 
+ % Duration of simulation time
+ MAX_DAYS= 30; 
+
+ %Initialization Probabailities
+ probSusceptible= 0.25; %The probability that the individual is intitailly susceptible
+ probInfectious= 0.6;   %The probabaility that an individual is initially sick
+
+
+ %REPLACE_WITH_DASH_DASHREPLACE_WITH_DASH_DASHREPLACE_WITH_DASH_DASHREPLACE_WITH_DASH_DASHREPLACE_WITH_DASH_DASHREPLACE_WITH_DASH_DASHREPLACE_WITH_DASH_DASHInitialize GridREPLACE_WITH_DASH_DASHREPLACE_WITH_DASH_DASHREPLACE_WITH_DASH_DASHREPLACE_WITH_DASH_DASHREPLACE_WITH_DASH_DASHREPLACE_WITH_DASH_DASHREPLACE_WITH_DASH_DASHREPLACE_WITH_DASH_DASHREPLACE_WITH_DASH_DASHREPLACE_WITH_DASH_DASHREPLACE_WITH_DASH_DASH
+
+ %Create an NxN matrix initialized to be SUSCEPTIBLE (0)
+ grid = zeros(CORE_GRID, CORE_GRID);
+
+ %Iterate over each cell (individual)
+for i = 1:CORE_GRID
+    for j = 1:CORE_GRID
+        
+        r_state= rand(); %number between 0 and 1
+
+        if r_state > probSusceptible 
+            %this would mean that individual is split between sick and immune
+            if r_state < probInfectious
+                grid(i, j)= randi ([1,2]); 
+                %Randomly start day at Sickday 1 or 2
+            else
+                grid(i, j) = randi([3, 7]); 
+                %Randomly start immune day 1-5
+            end
+        else
+            %Individual is not sick and not immune, so they are
+            %SUSCEPTIBLE
+            grid(i,j)= SUSCEPTIBLE;
+        end
+    end
+end
+
+% REPLACE_WITH_DASH_DASHREPLACE_WITH_DASH_DASHREPLACE_WITH_DASH_DASHREPLACE_WITH_DASH_DASHREPLACE_WITH_DASH_DASHREPLACE_WITH_DASH_DASHREPLACE_WITH_DASH_DASHinitialization grid for validationREPLACE_WITH_DASH_DASHREPLACE_WITH_DASH_DASHREPLACE_WITH_DASH_DASHREPLACE_WITH_DASH_DASHREPLACE_WITH_DASH_DASHREPLACE_WITH_DASH_DASHREPLACE_WITH_DASH_DASHREPLACE_WITH_DASH_DASH
+% a susceptible cell with no neighbor infected
+grid(1,1) = 0;
+grid(1,2) = 3;
+grid(1,3) = 1;
+grid(2,2) = 5;
+% a susceptible cell with neighbor infected
+grid(2,3) = 0;
+grid(2,1) = 4;
+grid(3,3) = 6;
+grid(3,1) = 7;
+grid(3,2) = 2;
+
+% Initialize extended grid (adding absorbing boundary)
+% All the boundary cells are in the immune state
+extGrid = 7*ones(CORE_GRID+2,CORE_GRID+2);
+extGrid(2:CORE_GRID+1,2:CORE_GRID+1) = grid;
+% Initialize visualization list
+gridlist{1} = grid;
+
+% REPLACE_WITH_DASH_DASHREPLACE_WITH_DASH_DASHREPLACE_WITH_DASH_DASHREPLACE_WITH_DASH_DASHREPLACE_WITH_DASH_DASHREPLACE_WITH_DASH_DASHREPLACE_WITH_DASH_DASHREPLACE_WITH_DASH_DASHREPLACE_WITH_DASH_DASHREPLACE_WITH_DASH_DASHREPLACE_WITH_DASH_DASHREPLACE_WITH_DASH_DASH- Equations REPLACE_WITH_DASH_DASHREPLACE_WITH_DASH_DASHREPLACE_WITH_DASH_DASHREPLACE_WITH_DASH_DASHREPLACE_WITH_DASH_DASHREPLACE_WITH_DASH_DASHREPLACE_WITH_DASH_DASHREPLACE_WITH_DASH_DASHREPLACE_WITH_DASH_DASHREPLACE_WITH_DASH_DASHREPLACE_WITH_DASH_DASHREPLACE_WITH_DASH_DASHREPLACE_WITH_DASH_DASHREPLACE_WITH_DASH_DASHREPLACE_WITH_DASH_DASH-
+
+% Returns true if any of the 8 neighbors of (i,j) has value 1 or 2.
+isInfectedNeighbor = @(extendedGrid, i, j) ...
+    (extendedGrid(i,   j  ) == SICKDAY1 || extendedGrid(i,   j  ) == SICKDAY2) || ... % NW
+    (extendedGrid(i,   j+1) == SICKDAY1 || extendedGrid(i,   j+1) == SICKDAY2) || ... % N
+    (extendedGrid(i,   j+2) == SICKDAY1 || extendedGrid(i,   j+2) == SICKDAY2) || ... % NE
+    (extendedGrid(i+1, j  ) == SICKDAY1 || extendedGrid(i+1, j  ) == SICKDAY2) || ... % W
+    (extendedGrid(i+1, j+2) == SICKDAY1 || extendedGrid(i+1, j+2) == SICKDAY2) || ... % E
+    (extendedGrid(i+2, j  ) == SICKDAY1 || extendedGrid(i+2, j  ) == SICKDAY2) || ... % SW
+    (extendedGrid(i+2, j+1) == SICKDAY1 || extendedGrid(i+2, j+1) == SICKDAY2) || ... % S
+    (extendedGrid(i+2, j+2) == SICKDAY1 || extendedGrid(i+2, j+2) == SICKDAY2);       % SE
+
+%REPLACE_WITH_DASH_DASHREPLACE_WITH_DASH_DASHREPLACE_WITH_DASH_DASHREPLACE_WITH_DASH_DASHREPLACE_WITH_DASH_DASHREPLACE_WITH_DASH_DASHREPLACE_WITH_DASH_DASHREPLACE_WITH_DASH_DASHREPLACE_WITH_DASH_DASHREPLACE_WITH_DASH_DASHREPLACE_WITH_DASH_DASHREPLACE_WITH_DASH_DASHREPLACE_WITH_DASH_DASHSimulation LoopREPLACE_WITH_DASH_DASHREPLACE_WITH_DASH_DASHREPLACE_WITH_DASH_DASHREPLACE_WITH_DASH_DASHREPLACE_WITH_DASH_DASHREPLACE_WITH_DASH_DASHREPLACE_WITH_DASH_DASHREPLACE_WITH_DASH_DASHREPLACE_WITH_DASH_DASHREPLACE_WITH_DASH_DASHREPLACE_WITH_DASH_DASHREPLACE_WITH_DASH_DASHREPLACE_WITH_DASH_DASHREPLACE_WITH_DASH_DASH-
+
+for day = 2:MAX_DAYS
+    %Temporary grid for update
+    newGrid= grid;   
+    
+    for i = 1:CORE_GRID
+        for j =1:CORE_GRID
+            currentindividual = grid(i,j);
+
+            if currentindividual == SUSCEPTIBLE
+             %Susceptible becomes infected when in contact of any sick
+             %neighbor
+                if isInfectedNeighbor(extGrid, i, j)
+                    newGrid(i,j) = SICKDAY1;
+                end
+         
+            %The incremement of Days: if between sickday 1 and immune 5 we
+            %add the value to the idividual
+            elseif currentindividual >= SICKDAY1 && currentindividual < IMMUNE5
+                newGrid(i,j) = currentindividual + 1;
+
+            % if it is immune 5
+            elseif currentindividual == IMMUNE5
+                newGrid(i,j) = SUSCEPTIBLE;
+            end
+        end
+    end
+            
+    % Copy the updated values to grid and extended grid
+    grid = newGrid;
+    extGrid(2:CORE_GRID+1,2:CORE_GRID+1) = grid;
+    % Store the results in the list
+    gridlist{day} = grid;
+end
+
+%% REPLACE_WITH_DASH_DASHREPLACE_WITH_DASH_DASHREPLACE_WITH_DASH_DASHREPLACE_WITH_DASH_DASHREPLACE_WITH_DASH_DASHREPLACE_WITH_DASH_DASH- Visualization Function (based on lecture note) REPLACE_WITH_DASH_DASHREPLACE_WITH_DASH_DASHREPLACE_WITH_DASH_DASHREPLACE_WITH_DASH_DASHREPLACE_WITH_DASH_DASHREPLACE_WITH_DASH_DASHREPLACE_WITH_DASH_DASH-
+% Plots images from evolution of a CA, all in one figure
+% waiting for user keypress before changing image
+%
+% Inputs: list REPLACE_WITH_DASH_DASH list of CA frames to be plotted
+%         subtitle REPLACE_WITH_DASH_DASH text of the subtitle of the plots
+%         interval REPLACE_WITH_DASH_DASH every <interval> frames will be plotted
+%         upperCmapBound REPLACE_WITH_DASH_DASH lowest value for upper bound on colormap
+%         lowerCmapBound REPLACE_WITH_DASH_DASH highest value for lower bound on colormap
+% Outputs: none
+% Side effects: changes images in a figure window
+%
+function [] = show_CA_List(list, subtitle, interval, ...
+                           lowerCmapBound, upperCmapBound)
+
+    % Bounds for colormap
+    lower = lowerCmapBound;
+    upper = upperCmapBound;
+
+    % Colormap for your 0–7 states (same as in your script)
+    colors = [
+        0   1   0;    % 0: SUSCEPTIBLE (Green)
+        0   0   1;    % 1: SICKDAY1 (Blue)
+        0   0.5 1;    % 2: SICKDAY2 (Light blue)
+        1   0   0;    % 3: Immune Day1 (Red)
+        1   0.2 0.2;  % 4: Immune Day2
+        1   0.4 0.4;  % 5: Immune Day3
+        1   0.6 0.6;  % 6: Immune Day4
+        1   0.8 0.8;  % 7: Immune Day5 (Pale Red)
+    ];
+
+    figure;
+
+    % Set colormap for this figure
+    colormap(colors);
+
+    for i = 1:interval:length(list)
+        % Get the data to be plotted
+        data = list{i};
+
+        % Plot the image
+        imagesc(data);
+        caxis([lower upper]);   % keep color range fixed
+        colorbar('Ticks', 0:7, 'TickLabels', { ...
+            'Susceptible', ...
+            'Infectious Day 1', ...
+            'Infectious Day 2', ...
+            'Immune1', 'Immune2', 'Immune3', 'Immune4', 'Immune5'});
+
+        % Title: treat i=1 as initial state, others as days
+        if i == 1
+            title(sprintf('Initial Grid State'), subtitle);
+        else
+            title(sprintf('Day %d',i-1), subtitle);
+        end
+        
+        axis equal; axis tight; axis xy;
+
+        drawnow;
+
+        % Wait to go on to next image
+        waitforbuttonpress;
+    end
+end
+
+% REPLACE_WITH_DASH_DASHREPLACE_WITH_DASH_DASHREPLACE_WITH_DASH_DASHREPLACE_WITH_DASH_DASHREPLACE_WITH_DASH_DASHREPLACE_WITH_DASH_DASHREPLACE_WITH_DASH_DASHREPLACE_WITH_DASH_DASHREPLACE_WITH_DASH_DASHREPLACE_WITH_DASH_DASHREPLACE_WITH_DASH_DASHREPLACE_WITH_DASH_DASHREPLACE_WITH_DASH_DASHREPLACE_WITH_DASH_DASH- Visualize REPLACE_WITH_DASH_DASHREPLACE_WITH_DASH_DASHREPLACE_WITH_DASH_DASHREPLACE_WITH_DASH_DASHREPLACE_WITH_DASH_DASHREPLACE_WITH_DASH_DASHREPLACE_WITH_DASH_DASHREPLACE_WITH_DASH_DASHREPLACE_WITH_DASH_DASHREPLACE_WITH_DASH_DASHREPLACE_WITH_DASH_DASHREPLACE_WITH_DASH_DASHREPLACE_WITH_DASH_DASHREPLACE_WITH_DASH_DASH-
+% Visualize the states of agents for each stage
+% with colormap for values from 0 to 7 
+show_CA_List(gridlist, 'Spread of Disease in Agents', 1, 0, 7);
+##### SOURCE END #####
+-->
+</body>
+</html>
